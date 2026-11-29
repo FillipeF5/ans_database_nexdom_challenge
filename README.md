@@ -119,7 +119,7 @@ Estrutura atual do repositório:
 
 ```
 
-![Painel BI](assets/painel.png)
+![Painel BI](docs/images/painel.png)
 
 
 ---
