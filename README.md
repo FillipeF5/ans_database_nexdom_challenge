@@ -44,6 +44,8 @@ Execute os scripts na ordem das camadas a partir da raiz do repositório:
 
 - `Reclamações por 10k`: taxa proporcional calculada como (SUM(total_reclamacoes) / SUM(total_beneficiarios_reclamantes)) * 10000, **expressa o volume de reclamações a cada 10 mil beneficiários reclamantes na base IGR para o recorte filtrado**.
 
+---
+
 ## Validação e Testes de Qualidade do ETL
 
 Antes da entrega analítica, foram executadas verificações SQL no DuckDB para assegurar integridade entre camadas e relacionamentos:
@@ -114,3 +116,29 @@ Estrutura atual do repositório:
 ├── .gitignore
 ├── README.md
 └── requirements.txt
+
+```
+
+![Painel BI](assets/painel.png)
+
+
+---
+
+## Agente de Análise (`ans-analyst`)
+
+Este repositório inclui um agente customizado definido em `.github/agents/ans-analyst.agent.md` para responder às perguntas do desafio com base nos dados tratados da camada Gold (`data/gold/*.parquet`) e nos dicionários de dados (`data/raw/*.ods`).
+
+### O que o agente faz
+* Consulta os dicionários `.ods` em `data/raw/` para interpretar códigos, categorias e métricas.
+* Executa scripts/consultas nos arquivos `.parquet` em `data/gold/` (`vw_desempenho_operadoras.parquet`, `dim_operadoras_gold.parquet`, `fato_igr_gold.parquet` e `fato_resolutividade_gold.parquet`) para calcular proporções, filtros e correlações sem estimativas manuais.
+* Responde em linguagem natural em português, explicitando os critérios adotados na análise.
+
+### Como utilizar
+
+#### 1. Localmente (VS Code / Copilot)
+1. Certifique-se de que os arquivos da camada Gold (`data/gold/*.parquet`) e os dicionários (`data/raw/*.ods`) estão presentes no seu ambiente local, junto com as dependências Python usadas na leitura dos dados (`pandas`, `pyarrow`, `duckdb`, `odfpy`).
+2. Abra o painel do Copilot no VS Code, selecione ou mencione o agente `ans-analyst` e envie as perguntas desejadas.
+
+#### 2. No GitHub (Sessões / Fluxos remotos)
+1. Garanta que `.github/agents/ans-analyst.agent.md` (e os arquivos de dados que o agente precisará ler na execução remota) estejam commitados e enviados para a branch do repositório.
+2. Inicie uma sessão ou delegue uma tarefa/issue ao agente no GitHub e acompanhe o andamento na aba **Agents** (**Sessions**).
