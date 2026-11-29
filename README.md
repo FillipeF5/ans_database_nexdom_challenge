@@ -12,6 +12,27 @@ Pipeline de dados utilizando **Python** e **DuckDB** seguindo a arquitetura **Me
 
 ---
 
+## Método de Leitura do Painel (Padrão "Z")
+
+O layout do painel foi estruturado para acompanhar o fluxo natural de leitura em **"Z"** (da esquerda para a direita no topo, descendo na diagonal para a esquerda e concluindo da esquerda para a direita na base), facilitando a descoberta progressiva dos insights:
+
+1. **Topo esquerdo (Contexto e KPIs principais):** Visão imediata do cenário geral, filtros/competência e indicadores centrais.
+2. **Topo direito (Comparativos e rankings):** Contrastes rápidos entre operadoras, portes ou segmentos para identificar os destaques e pontos de atenção.
+3. **Meio / diagonal (Relacionamentos e dispersão):** Cruzamento entre indicadores (como IGR, resolutividade, volume e *outliers*) para entender o comportamento por trás dos números.
+4. **Base (Detalhamento, evolução ou segmentação):** Aprofundamento temporal, por natureza/modalidade ou detalhamento granular para apoiar a decisão final.
+
+---
+
+## Identidade Visual e Paleta de Cores
+
+A identidade visual do painel e da documentação segue as cores institucionais da logo da ANS, mantendo coerência visual e boa leitura:
+
+- **Azul ANS (`#006F8A`):** Cor principal para destaques, títulos, barras ou indicadores primários.
+- **Verde ANS (`#6E9B40`):** Cor secundária para destaques complementares, metas positivas ou séries comparativas.
+- **Fundo Claro / Branco (`#E7F2FF` e `#FFFFFF`):** Base clara alinhada ao fundo da logo para manter contraste e limpeza visual.
+
+---
+
 ## Como executar o Pipeline
 
 Execute os scripts na ordem das camadas a partir da raiz do repositório:
@@ -63,18 +84,6 @@ Antes da entrega analítica, foram executadas verificações SQL no DuckDB para 
 - **Normalização de chave (`registro_ans`):** validação via regex (`^\d{6}$`) confirmando 6 dígitos numéricos padronizados, sem espaços ou caracteres inválidos, em `dim_operadoras` e `fato_resolutividade`.
 - **Saneamento numérico e temporal:** checagem de faixas válidas de datas (`DATA_REGISTRO_ANS`, `DATA_DESCREDENCIAMENTO`, `DT_ATUALIZACAO`) e ausência de valores negativos ou divisões por zero indevidas (`vl_tr_num`, `nr_numerador_int`, `nr_denominador_int`).
 - **Unicidade de grão:** verificação de duplicidade na chave composta (`registro_ans`, `CD_COMPETENCIA`, `TP_NATUREZA`) em `fato_resolutividade` e mapeamento de disponibilidade da coluna de porte entre as fontes no schema `silver`.
-
----
-
-## Identidade Visual e Paleta de Cores
-
-A identidade visual do painel e da documentação segue as cores institucionais da logo da ANS, mantendo coerência visual e boa leitura:
-
-- **Azul ANS (`#006F8A`):** Cor principal para destaques, títulos, barras ou indicadores primários.
-- **Verde ANS (`#6E9B40`):** Cor secundária para destaques complementares, metas positivas ou séries comparativas.
-- **Fundo Claro / Branco (`#E7F2FF` e `#FFFFFF`):** Base clara alinhada ao fundo da logo para manter contraste e limpeza visual.
-
----
 
 ## Arquitetura do Projeto
 
