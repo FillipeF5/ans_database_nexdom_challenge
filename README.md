@@ -96,8 +96,9 @@ O projeto organiza o processamento em camadas incrementais para separar ingestã
 Estrutura atual do repositório:
 
 ```text
-.
-├── .github/workflows/                 # Automação de checagens/CI (opcional)
+
+├── .github/agents/ 
+    └── ans-analyst.agent.md       
 ├── .vscode/
 │   └── settings.json                  # Configurações de ambiente / caminhos relativos
 ├── bi/
@@ -120,13 +121,15 @@ Estrutura atual do repositório:
 │       ├── operadoras_registro_ativo.csv
 │       ├── operadoras_registro_cancelado.csv
 │       └── taxa_de_resolutividade.csv
-├── docs/                              # Relatório técnico, insights executivos e documentação
+├── docs/                              # Imagens, Relatório técnico (documentação) e insights executivos
 ├── src/
 │   └── etl/
 │       ├── config.py                  # Caminhos e configurações do banco DuckDB
 │       ├── 01_bronze.py               # Ingestão para o schema bronze
 │       ├── 02_silver.py               # Limpeza, tipagem e regras para o schema silver
 │       └── 03_gold.py                 # Tabelas/visões analíticas e exportações da gold
+     └── tests/
+        └──validacoes.sql              #Queries de validação de dados
 ├── tools/                             # Scripts auxiliares / utilitários
 ├── warehouse/
 │   └── ans_database.duckdb            # Banco local DuckDB (gerado/ignorado conforme .gitignore)
