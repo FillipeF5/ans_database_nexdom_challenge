@@ -66,6 +66,16 @@ Antes da entrega analítica, foram executadas verificações SQL no DuckDB para 
 
 ---
 
+## Identidade Visual e Paleta de Cores
+
+A identidade visual do painel e da documentação segue as cores institucionais da logo da ANS, mantendo coerência visual e boa leitura:
+
+- **Azul ANS (`#006F8A`):** Cor principal para destaques, títulos, barras ou indicadores primários.
+- **Verde ANS (`#6E9B40`):** Cor secundária para destaques complementares, metas positivas ou séries comparativas.
+- **Fundo Claro / Branco (`#E7F2FF` e `#FFFFFF`):** Base clara alinhada ao fundo da logo para manter contraste e limpeza visual.
+
+---
+
 ## Arquitetura do Projeto
 
 O projeto organiza o processamento em camadas incrementais para separar ingestão bruta, padronização/qualidade e consumo analítico:
