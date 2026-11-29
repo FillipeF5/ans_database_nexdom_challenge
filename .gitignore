@@ -15,17 +15,18 @@ env/
 .DS_Store
 Thumbs.db
 
-# Dados locais, banco DuckDB e exports pesados (ajuste se quiser versionar algum arquivo pequeno)
+# Dados locais, banco DuckDB e exports pesados
 data/raw/
+!data/raw/*.ods
 data/bronze/
 data/silver/
-data/gold/
+!data/gold/
+data/gold/*
+!data/gold/*.parquet
 *.duckdb
 *.duckdb.wal
-*.parquet
 *.ods
 *.csv
-
 # Executáveis e ferramentas locais
 tools/
 *.exe
