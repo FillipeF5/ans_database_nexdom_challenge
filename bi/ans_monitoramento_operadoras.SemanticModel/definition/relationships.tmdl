@@ -1,0 +1,47 @@
+relationship 60f7f3dd-ec75-4e69-a139-4082f98688c2
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_operadoras_gold.data_registro_ans
+	toColumn: LocalDateTable_7415624b-520b-45de-9df6-c37785e70d79.Date
+
+relationship da41e720-9eab-4c70-97be-7fc4f0f23af1
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_operadoras_gold.data_descredenciamento
+	toColumn: LocalDateTable_28705a07-72d7-4a75-ace1-b2857ad21496.Date
+
+relationship 5da4e4ef-27b7-4a9d-b870-43b01dd491dc
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_operadoras_gold.acreditacao_inicio_validade
+	toColumn: LocalDateTable_bc91011f-a428-4385-a315-418e789b3347.Date
+
+relationship 09962f63-9db3-45c5-9dac-ab2e6c94b73a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_operadoras_gold.acreditacao_fim_validade
+	toColumn: LocalDateTable_cf9e9f1e-693d-48d1-82eb-9382cbc2e8fc.Date
+
+relationship 80b9cdf2-361a-443c-b3a4-1d046b86e5c8
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_operadoras_gold.acreditacao_prazo_validade
+	toColumn: LocalDateTable_caf7125c-8294-4f11-8026-1dd8f5a875e6.Date
+
+relationship f4d0cb86-17a9-47ac-8d34-af4bd6a33a26
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fato_igr_gold.dt_atualizacao_igr
+	toColumn: LocalDateTable_31199bcb-4a4e-42ec-83be-a23bf28ac0f3.Date
+
+relationship 5d68156e-0b1a-4ca0-8f6e-d3ff175df244
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fato_resolutividade_gold.dt_atualizacao_tr
+	toColumn: LocalDateTable_1830aec8-83f6-4ede-b6e6-ea81a5f89ac8.Date
+
+relationship AutoDetected_8b59c9cd-3116-4180-9339-7f091eff1681
+	fromColumn: fato_igr_gold.registro_ans
+	toColumn: dim_operadoras_gold.registro_ans
+
+relationship AutoDetected_fb4edf2b-1e7f-46e1-b6cb-44dd75a80545
+	fromColumn: fato_resolutividade_gold.registro_ans
+	toColumn: dim_operadoras_gold.registro_ans
+
+relationship AutoDetected_e07ad343-ca76-4d40-ab53-f66f4cc9f6c5
+	fromColumn: vw_desempenho_operadoras.registro_ans
+	toColumn: dim_operadoras_gold.registro_ans
+

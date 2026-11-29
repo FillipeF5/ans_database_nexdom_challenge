@@ -1,0 +1,111 @@
+table fato_igr_gold
+	lineageTag: 2b43d095-423d-420f-a0d3-640adc756695
+
+	column registro_ans
+		dataType: string
+		lineageTag: c3ce1ae7-17dc-46a2-aa84-c552b3b946dd
+		summarizeBy: none
+		sourceColumn: registro_ans
+
+		annotation SummarizationSetBy = Automatic
+
+	column razao_social_igr
+		dataType: string
+		lineageTag: 1814207d-ce73-4393-9f8b-e3097f143f67
+		summarizeBy: none
+		sourceColumn: razao_social_igr
+
+		annotation SummarizationSetBy = Automatic
+
+	column cobertura
+		dataType: string
+		lineageTag: 79e21058-bf36-4db7-ad1a-03752764377b
+		summarizeBy: none
+		sourceColumn: cobertura
+
+		annotation SummarizationSetBy = Automatic
+
+	column porte_operadora
+		dataType: string
+		lineageTag: a2cb512f-0829-4b0b-a220-5e2395036240
+		summarizeBy: none
+		sourceColumn: porte_operadora
+
+		annotation SummarizationSetBy = Automatic
+
+	column competencia
+		dataType: string
+		lineageTag: 3c0d2c9f-3b3b-4bba-8b1d-8b861b6ea62e
+		summarizeBy: none
+		sourceColumn: competencia
+
+		annotation SummarizationSetBy = Automatic
+
+	column competencia_beneficiario
+		dataType: string
+		lineageTag: 5afdf9cf-9505-4200-a62e-b7dc702eaeca
+		summarizeBy: none
+		sourceColumn: competencia_beneficiario
+
+		annotation SummarizationSetBy = Automatic
+
+	column dt_atualizacao_igr
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 85e19d83-cb9a-49f7-9695-7c5a0be68458
+		summarizeBy: none
+		sourceColumn: dt_atualizacao_igr
+
+		variation Variação
+			isDefault
+			relationship: f4d0cb86-17a9-47ac-8d34-af4bd6a33a26
+			defaultHierarchy: LocalDateTable_31199bcb-4a4e-42ec-83be-a23bf28ac0f3.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column qtd_reclamacoes
+		dataType: int64
+		formatString: 0
+		lineageTag: 49ddefb8-b1fc-4bc8-88d7-0df38e3e36ab
+		summarizeBy: sum
+		sourceColumn: qtd_reclamacoes
+
+		annotation SummarizationSetBy = Automatic
+
+	column qtd_beneficiarios_reclamantes
+		dataType: int64
+		formatString: 0
+		lineageTag: 7e9c8011-3b61-49e3-9a7c-0e13d149b3a5
+		summarizeBy: sum
+		sourceColumn: qtd_beneficiarios_reclamantes
+
+		annotation SummarizationSetBy = Automatic
+
+	column igr
+		dataType: double
+		lineageTag: 4b3f8a68-4b2c-4ed7-b22e-f691b934a502
+		summarizeBy: sum
+		sourceColumn: igr
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fato_igr_gold = m
+		mode: import
+		source =
+				let
+				    PastaNormalizada = if Text.EndsWith(PastaGold, "\") or Text.EndsWith(PastaGold, "/") then PastaGold else PastaGold & "\",
+				    Fonte = Folder.Files(PastaNormalizada),
+				    #"Linhas Filtradas" = Table.SelectRows(Fonte, each ([Name] = "fato_igr_gold.parquet")),
+				    ArquivoBinario = #"Linhas Filtradas"{0}[Content],
+				    #"Parquet importado" = Parquet.Document(ArquivoBinario)
+				in
+				    #"Parquet importado"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

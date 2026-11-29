@@ -1,0 +1,74 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 106.51341982796532,
+        "y": 299.29840307068469
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 479.46374783757648,
+            "y": 72.6933768442583
+          },
+          "nodeIndex": "dim_operadoras_gold",
+          "nodeLineageTag": "68d5742f-b5ba-4a7c-b408-a8914e5b3c30",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 92.580221536107871
+          },
+          "nodeIndex": "fato_igr_gold",
+          "nodeLineageTag": "2b43d095-423d-420f-a0d3-640adc756695",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1004.5344170806412,
+            "y": 108.06522100000001
+          },
+          "nodeIndex": "fato_resolutividade_gold",
+          "nodeLineageTag": "02f46efe-8594-4126-a8de-12261d52a1e1",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 482.75467258240678,
+            "y": 520.75166754907571
+          },
+          "nodeIndex": "vw_desempenho_operadoras",
+          "nodeLineageTag": "21291eea-9a99-43d8-85bf-53cc76eec8cf",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Todas as tabelas",
+      "zoomValue": 70.955543900968848,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas as tabelas",
+  "defaultDiagram": "Todas as tabelas"
+}

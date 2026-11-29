@@ -6,9 +6,63 @@ Pipeline de dados utilizando **Python** e **DuckDB** seguindo a arquitetura **Me
 
 ## Decisão de Arquitetura e Evolução para Produção
 
-* **Adequação ao escopo do desafio:** como o volume de dados da ANS é moderado (não configura cenário de *Big Data*), o projeto tem caráter temporário/avaliativo e o prazo é curto, optou-se por uma stack leve, local e reprodutível com **Python + DuckDB** e exportação analítica para **Power BI**, evitando o custo de configurar infraestrutura de servidor ou ferramentas pesadas apenas para o teste.
-* **Aderência conceitual ao fluxo de ETL:** embora o ambiente produtivo de referência envolva extração, *staging*/transformação em banco relacional e camada analítica/BI, a separação em camadas (`bronze` → `silver` → `gold`) mantém a mesma lógica de *staging*, padronização e preparação de dados analíticos antes da visualização.
-* **Limitações do modelo local e como escalaria em produção:** por ser um banco *embedded* em arquivo local (ignorado no Git), não expõe conexão remota compartilhada por padrão nem entrega o `.duckdb` pronto via repositório — quem executa roda os scripts localmente. Em um ambiente contínuo de produção, o mesmo desenho lógico pode ser conectado a um banco em servidor (como PostgreSQL), agendado em orquestrador/rotina automatizada e plugado à camada de BI sem reescrever as regras de negócio.
+- **Adequação ao escopo do desafio:** como o volume de dados da ANS é moderado (não configura cenário de *Big Data*), o projeto tem caráter temporário/avaliativo e o prazo é curto, optou-se por uma stack leve, local e reprodutível com **Python + DuckDB** e exportação analítica para **Power BI** (via projeto `.pbip` e arquivos `.parquet` na camada `gold`), evitando o custo de configurar infraestrutura de servidor ou ferramentas pesadas apenas para o teste.
+- **Aderência conceitual ao fluxo de ETL:** embora o ambiente produtivo de referência envolva extração, *staging*/transformação em banco relacional e camada analítica/BI, a separação em camadas (`bronze` → `silver` → `gold`) mantém a mesma lógica de *staging*, padronização e preparação de dados analíticos antes da visualização.
+- **Limitações do modelo local e como escalaria em produção:** por ser um banco *embedded* em arquivo local (`warehouse/ans_database.duckdb`), não expõe conexão remota compartilhada por padrão nem entrega dados brutos/banco pesados via repositório — quem executa roda os scripts localmente. Em um ambiente contínuo de produção, o mesmo desenho lógico pode ser conectado a um banco em servidor (como PostgreSQL ou ClickHouse), agendado em orquestrador/rotina automatizada e plugado à camada de BI sem reescrever as regras de negócio.
+
+---
+
+## Como executar o Pipeline
+
+Execute os scripts na ordem das camadas a partir da raiz do repositório:
+
+`python src/etl/01_bronze.py`
+`python src/etl/02_silver.py`
+`python src/etl/03_gold.py`
+
+> **Configuração do Power BI (`.pbip`):** como a pasta `data/gold/` e os arquivos `.parquet` são gerados localmente e ignorados no Git, ao clonar o repositório e rodar o pipeline, abra o Power BI Desktop, vá em **Transformar dados -> Editar parâmetros** e atualize o parâmetro **`PastaGold`** para o caminho da pasta `data/gold` no seu ambiente (por exemplo, `<caminho_do_repo>/data/gold`). Em seguida, clique em **Fechar e aplicar**.
+
+---
+
+## Camada Gold: Objetos, Granularidade e Observações da Base
+
+- `gold.dim_operadoras_gold`: cadastro consolidado das operadoras (ativas, canceladas e flag de acreditação), com granularidade de 1 linha por operadora (`registro_ans`).
+
+- `gold.fato_igr_gold` (`fato_igr_gold.parquet`): indicadores de reclamações e beneficiários reclamantes por operadora, competência e cobertura/quebra da base IGR. Uma mesma operadora e competência pode ter mais de uma linha quando há mais de uma cobertura (ex.: médico-hospitalar e odontológico).
+
+- `gold.fato_resolutividade_gold` (`fato_resolutividade_gold.parquet`): dados da Taxa de Resolutividade (`vl_tr`, `numerador`, `denominador` e natureza NIP `tp_natureza`) por operadora, competência e natureza. **Limitação histórica da fonte:** a base oficial de Taxa de Resolutividade disponível para o projeto vai apenas até 2019, o que explica a ausência de valores de TR em competências posteriores na série temporal.
+
+- `gold.vw_desempenho_operadoras` (`vw_desempenho_operadoras.parquet`): visão consolidada agregada por (`registro_ans`, `competencia`), reunindo médias/somas de IGR, reclamações, beneficiários reclamantes, TR e atributos cadastrais da operadora para ranking, matriz por porte, outliers e evolução temporal.
+
+---
+
+## Medidas e Regras Analíticas no Power BI
+
+- Agregações corretas: usa-se Média para taxas e índices (igr_medio, tr_media, vl_tr) — evitando somar taxas como volume — e Soma para volumes (total_reclamacoes, total_beneficiarios_reclamantes, qtd_reclamacoes). A contagem distinta de registro_ans na visão consolidada reflete as operadoras presentes nas tabelas de IGR/TR, distinto do cadastro total.
+
+- `Score Desempenho`: medida combinada que **avalia alta resolutividade com baixo índice de reclamações** (AVERAGE(vw_desempenho_operadoras[tr_media]) - (AVERAGE(vw_desempenho_operadoras[igr_medio]) / 100)). Operadoras com carteira muito pequena ou em liquidação/massa falida com IGR elevado podem apresentar scores negativos extremos.
+
+- `Reclamações por 10k`: taxa proporcional calculada como (SUM(total_reclamacoes) / SUM(total_beneficiarios_reclamantes)) * 10000, **expressa o volume de reclamações a cada 10 mil beneficiários reclamantes na base IGR para o recorte filtrado**.
+
+## Validação e Testes de Qualidade do ETL
+
+Antes da entrega analítica, foram executadas verificações SQL no DuckDB para assegurar integridade entre camadas e relacionamentos:
+
+- Contagem ponta a ponta no IGR: `bronze.igr`, `silver.fato_igr` e `gold.fato_igr_gold` mantiveram exatamente mesmo numero de linhas, sem perda ou explosão na transição entre camadas.
+
+- Totais numéricos e nulos críticos: a comparação entre `silver.fato_igr` e `gold.fato_igr_gold` confirmou os mesmos `registro_ans` distintos, `reclamações`, `beneficiários reclamantes`, média de IGR e **0** nulos em `registro_ans`.
+
+- Integridade referencial: o cruzamento entre `gold.vw_desempenho_operadoras` e `gold.dim_operadoras_gold` retornou **0** operadoras órfãs sem correspondência cadastral.
+
+- Consolidação da visão analítica: `gold.vw_desempenho_operadoras` totalizou 123.617 linhas (1.632 operadoras distintas com indicadores de IGR/TR).
+
+- Normalização de chave (`registro_ans`): validação via regex (^\d{6}$) confirmando 6 dígitos numéricos padronizados sem espaços ou caracteres inválidos em dim_operadoras e fato_resolutividade.
+
+- Integridade referencial (`silver` e `gold`): verificação de cobertura de `registro_ans` entre fatos (`fato_resolutividade`, `fato_igr` e `vw_desempenho_operadoras`) e `dim_operadoras`, garantindo **0** operadoras órfãs.
+
+- Saneamento numérico e temporal: checagem de faixas válidas de datas (`DATA_REGISTRO_AN`S, `DATA_DESCREDENCIAMENTO`, `DT_ATUALIZACAO`) e ausência de valores negativos ou divisões por zero indevidas (`vl_tr_num`, `nr_numerador_int`, `nr_denominador_int`).
+
+- Unicidade de grão: verificação de duplicidade na chave composta (`registro_ans`, `CD_COMPETENCIA`, `TP_NATUREZA`) em `fato_resolutividade` e mapeamento de disponibilidade da coluna de porte entre as fontes (schema de silver).
 
 ---
 
@@ -16,23 +70,47 @@ Pipeline de dados utilizando **Python** e **DuckDB** seguindo a arquitetura **Me
 
 O projeto organiza o processamento em camadas incrementais para separar ingestão bruta, padronização/qualidade e consumo analítico:
 
-* **`bronze`:** ingestão das bases brutas com tratamento de *encoding*, normalização inicial de nomes/estrutura e adição de colunas técnicas de auditoria (`_arquivo_origem` e `_dt_ingestao`).
-* **`silver`:** limpeza, tipagem estrita e regras de negócio baseadas nos dicionários oficiais da ANS, com validação de integridade, cobertura de chaves e ausência de duplicidade de grão.
-* **`gold`:** modelagem analítica final voltada às perguntas de negócio, às análises obrigatórias do desafio e ao consumo em ferramentas de BI (como o Power BI).
+- **`bronze`:** ingestão das bases brutas com tratamento de *encoding*, normalização inicial de nomes/estrutura e adição de colunas técnicas de auditoria (`_arquivo_origem` e `_dt_ingestao`).
+- **`silver`:** limpeza, tipagem estrita e regras de negócio baseadas nos dicionários oficiais da ANS (incluindo `dicionario_de_dados_das_operadoras_ativas.ods`, `dicionario_de_dados_das_operadoras_canceladas.ods`, `Dicionario_IGR_versao_2023.ods` e `dicionario-pde-048-taxa_de_resolutividade.ods`), com validação de integridade, cobertura de chaves e ausência de duplicidade indevida de grão.
+- **`gold`:** modelagem analítica final voltada às perguntas de negócio, às análises obrigatórias do desafio e ao consumo no Power BI, materializada em tabelas/view no DuckDB e exportada em `.parquet` em `data/gold/`.
 
-Estrutura esperada do repositório:
+Estrutura atual do repositório:
 
 ```text
 .
-├── .github/workflows/       # Automação de checagens/CI (opcional)
+├── .github/workflows/                 # Automação de checagens/CI (opcional)
 ├── .vscode/
-│   └── settings.json        # Configurações de ambiente / caminhos relativos
-├── data/                    # Bases brutas e saídas locais (ignoradas no Git)
+│   └── settings.json                  # Configurações de ambiente / caminhos relativos
+├── bi/
+│   ├── ans_monitoramento_operadoras.Report/
+│   ├── ans_monitoramento_operadoras.SemanticModel/
+│   └── ans_monitoramento_operadoras.pbip
+├── data/
+│   ├── gold/
+│   │   ├── dim_operadoras_gold.parquet
+│   │   ├── fato_igr_gold.parquet
+│   │   ├── fato_resolutividade_gold.parquet
+│   │   └── vw_desempenho_operadoras.parquet
+│   └── raw/
+│       ├── dicionario_de_dados_das_operadoras_ativas.ods
+│       ├── dicionario_de_dados_das_operadoras_canceladas.ods
+│       ├── Dicionario_IGR_versao_2023.ods
+│       ├── dicionario-pde-048-taxa_de_resolutividade.ods
+│       ├── IGR.csv
+│       ├── operadoras_acreditadas_2025.csv
+│       ├── operadoras_registro_ativo.csv
+│       ├── operadoras_registro_cancelado.csv
+│       └── taxa_de_resolutividade.csv
+├── docs/                              # Relatório técnico, insights executivos e documentação
 ├── src/
 │   └── etl/
-│       ├── config.py        # Caminhos e configurações do banco DuckDB
-│       ├── 01_bronze.py     # Ingestão para o schema bronze
-│       ├── 02_silver.py     # Limpeza, tipagem e regras para o schema silver
-│       └── 03_gold.py       # Tabelas/visões analíticas e exportações da gold
+│       ├── config.py                  # Caminhos e configurações do banco DuckDB
+│       ├── 01_bronze.py               # Ingestão para o schema bronze
+│       ├── 02_silver.py               # Limpeza, tipagem e regras para o schema silver
+│       └── 03_gold.py                 # Tabelas/visões analíticas e exportações da gold
+├── tools/                             # Scripts auxiliares / utilitários
+├── warehouse/
+│   └── ans_database.duckdb            # Banco local DuckDB (gerado/ignorado conforme .gitignore)
 ├── .gitignore
-└── README.md
+├── README.md
+└── requirements.txt

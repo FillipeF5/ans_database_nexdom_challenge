@@ -4,7 +4,7 @@
             "alias": "ans_database",
             "type": "file",
             "path": "warehouse/ans_database.duckdb",
-            "attached": false,
+            "attached": true,
             "readOnly": false
         }
     ],
@@ -13,8 +13,6 @@
         "*.copilotmd": "vscode.markdown.preview.editor",
         "*.parquet": "duckdb.dataFileViewer",
         "*.xlsx": "duckdb.dataFileViewer",
-        "*.csv": "duckdb.dataFileViewer",
-        "*.tsv": "duckdb.dataFileViewer",
         "*.ods": "duckdb.tableViewer"
     }
 }

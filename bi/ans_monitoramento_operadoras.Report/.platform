@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "ans_monitoramento_operadoras"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "11bda962-b3a2-4183-b85d-4ec1d0fe4d28"
+  }
+}

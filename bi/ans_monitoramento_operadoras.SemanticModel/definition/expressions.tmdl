@@ -1,0 +1,8 @@
+/// Dinamizando caminho do aquivo parquet disponibilizado na camada gold para novos usuarios (clonadores do repo)
+expression PastaGold = "C:\Users\filli\OneDrive\Documentos\Tech\ans-challenge-NEXDOM\data\gold" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: b3eb26aa-edf0-427e-971d-b7487191f39b
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Text
+

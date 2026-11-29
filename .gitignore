@@ -29,3 +29,10 @@ data/gold/
 # Executáveis e ferramentas locais
 tools/
 *.exe
+
+
+# Power BI Project (.pbip) - caches e arquivos locais temporários
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+**/cache.abf
+**/*~*.tmp

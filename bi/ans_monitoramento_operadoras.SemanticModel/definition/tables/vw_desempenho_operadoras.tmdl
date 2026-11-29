@@ -1,0 +1,209 @@
+table vw_desempenho_operadoras
+	lineageTag: 21291eea-9a99-43d8-85bf-53cc76eec8cf
+
+	measure 'Reclamações por 10k' = DIVIDE(SUM(vw_desempenho_operadoras[total_reclamacoes]), SUM(vw_desempenho_operadoras[total_beneficiarios_reclamantes])) * 10000
+		lineageTag: 26ece088-7a1d-4242-b50b-a0dc1bea46ed
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Score Desempenho' = AVERAGE(vw_desempenho_operadoras[tr_media]) - (AVERAGE(vw_desempenho_operadoras[igr_medio]) / 100)
+		lineageTag: 79396413-41df-436d-a69a-7e2669f5f76a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column registro_ans
+		dataType: string
+		lineageTag: 829356bc-b5fd-48b3-87de-1dee0ccd615a
+		summarizeBy: none
+		sourceColumn: registro_ans
+
+		annotation SummarizationSetBy = Automatic
+
+	column competencia
+		dataType: string
+		lineageTag: 712218d1-fcc6-4d77-8aca-7e9bc4afc367
+		summarizeBy: none
+		sourceColumn: competencia
+
+		annotation SummarizationSetBy = Automatic
+
+	column razao_social
+		dataType: string
+		lineageTag: 82642987-f5b7-4aaa-933e-d8dcfa612721
+		summarizeBy: none
+		sourceColumn: razao_social
+
+		annotation SummarizationSetBy = Automatic
+
+	column nome_fantasia
+		dataType: string
+		lineageTag: 43b00eb1-a6df-402c-827e-5e86a0e6091e
+		summarizeBy: none
+		sourceColumn: nome_fantasia
+
+		annotation SummarizationSetBy = Automatic
+
+	column modalidade
+		dataType: string
+		lineageTag: 2796444e-68cb-4b8b-a73a-08ff5dd03e17
+		summarizeBy: none
+		sourceColumn: modalidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column status_registro
+		dataType: string
+		lineageTag: edd86f60-4100-4fce-bb36-5e5bed2a9ec1
+		summarizeBy: none
+		sourceColumn: status_registro
+
+		annotation SummarizationSetBy = Automatic
+
+	column uf
+		dataType: string
+		lineageTag: 3e3f0783-d8b3-496a-aadf-c5702927d4d3
+		summarizeBy: none
+		sourceColumn: uf
+
+		annotation SummarizationSetBy = Automatic
+
+	column regiao_comercializacao_cod
+		dataType: int64
+		formatString: 0
+		lineageTag: ec6927db-e027-4c27-b2e2-22eebe57d0d0
+		summarizeBy: sum
+		sourceColumn: regiao_comercializacao_cod
+
+		annotation SummarizationSetBy = Automatic
+
+	column regiao_comercializacao_desc
+		dataType: string
+		lineageTag: 4a237123-343b-46ee-80b5-0845d93ef5ce
+		summarizeBy: none
+		sourceColumn: regiao_comercializacao_desc
+
+		annotation SummarizationSetBy = Automatic
+
+	column acreditada
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 323a7b90-8710-44d0-85cd-b3d2174d55ce
+		summarizeBy: none
+		sourceColumn: acreditada
+
+		annotation SummarizationSetBy = Automatic
+
+	column porte_operadora
+		dataType: string
+		lineageTag: 2ccd4283-fe67-462d-86ff-13137fe9ef2d
+		summarizeBy: none
+		sourceColumn: porte_operadora
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_reclamacoes
+		dataType: double
+		lineageTag: 028a9ed5-1cdd-47da-a265-fb72d09da191
+		summarizeBy: sum
+		sourceColumn: total_reclamacoes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column total_beneficiarios_reclamantes
+		dataType: double
+		lineageTag: 485f8bf5-ff4a-49d6-9f03-5b9c09da276b
+		summarizeBy: sum
+		sourceColumn: total_beneficiarios_reclamantes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column igr_medio
+		dataType: double
+		lineageTag: f5aa5ab6-ac41-46be-83ae-58158acf4f3e
+		summarizeBy: sum
+		sourceColumn: igr_medio
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column igr_maximo
+		dataType: double
+		lineageTag: fc9234bb-415c-4ca7-a506-49b9de3328f6
+		summarizeBy: sum
+		sourceColumn: igr_maximo
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column total_numerador
+		dataType: double
+		lineageTag: d274416a-332e-4e59-be90-a230f1303cf5
+		summarizeBy: sum
+		sourceColumn: total_numerador
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column total_denominador
+		dataType: double
+		lineageTag: bebe738c-e57c-4a67-b99a-4d91999e4753
+		summarizeBy: sum
+		sourceColumn: total_denominador
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column tr_media
+		dataType: double
+		lineageTag: 813461eb-2099-4ff0-b0e3-de72e7c6e9a3
+		summarizeBy: sum
+		sourceColumn: tr_media
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column tr_assistencial_media
+		dataType: double
+		lineageTag: 7b165044-505d-49ef-8b9f-68e0652fef20
+		summarizeBy: sum
+		sourceColumn: tr_assistencial_media
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column tr_nao_assistencial_media
+		dataType: double
+		lineageTag: d016b130-8f0f-4b74-b9d2-9039d3902f13
+		summarizeBy: sum
+		sourceColumn: tr_nao_assistencial_media
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition vw_desempenho_operadoras = m
+		mode: import
+		source =
+				let
+				    PastaNormalizada = if Text.EndsWith(PastaGold, "\") or Text.EndsWith(PastaGold, "/") then PastaGold else PastaGold & "\",
+				    Fonte = Folder.Files(PastaNormalizada),
+				    #"Linhas Filtradas" = Table.SelectRows(Fonte, each ([Name] = "vw_desempenho_operadoras.parquet")),
+				    ArquivoBinario = #"Linhas Filtradas"{0}[Content],
+				    #"Parquet importado" = Parquet.Document(ArquivoBinario)
+				in
+				    #"Parquet importado"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

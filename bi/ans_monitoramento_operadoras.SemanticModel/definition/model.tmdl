@@ -1,0 +1,30 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["dim_operadoras_gold","fato_igr_gold","fato_resolutividade_gold","vw_desempenho_operadoras","PastaGold"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table dim_operadoras_gold
+ref table DateTableTemplate_b3e0952b-3362-4989-bcf8-9d730c218f57
+ref table LocalDateTable_7415624b-520b-45de-9df6-c37785e70d79
+ref table LocalDateTable_28705a07-72d7-4a75-ace1-b2857ad21496
+ref table LocalDateTable_bc91011f-a428-4385-a315-418e789b3347
+ref table LocalDateTable_cf9e9f1e-693d-48d1-82eb-9382cbc2e8fc
+ref table LocalDateTable_caf7125c-8294-4f11-8026-1dd8f5a875e6
+ref table fato_igr_gold
+ref table LocalDateTable_31199bcb-4a4e-42ec-83be-a23bf28ac0f3
+ref table fato_resolutividade_gold
+ref table LocalDateTable_1830aec8-83f6-4ede-b6e6-ea81a5f89ac8
+ref table vw_desempenho_operadoras
+
+ref cultureInfo pt-BR
+
