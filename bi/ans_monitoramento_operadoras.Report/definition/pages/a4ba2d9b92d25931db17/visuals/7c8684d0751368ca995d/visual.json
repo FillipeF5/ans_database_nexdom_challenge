@@ -72,8 +72,8 @@
                 }
               },
               "queryRef": "Sum(vw_desempenho_operadoras.tr_media)",
-              "nativeQueryRef": "Média de TR",
-              "displayName": "Média de TR"
+              "nativeQueryRef": "Média de TR %",
+              "displayName": "Média de TR %"
             },
             {
               "field": {
