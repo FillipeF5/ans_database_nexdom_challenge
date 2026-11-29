@@ -48,23 +48,21 @@ Execute os scripts na ordem das camadas a partir da raiz do repositório:
 
 ## Validação e Testes de Qualidade do ETL
 
-Antes da entrega analítica, foram executadas verificações SQL no DuckDB para assegurar integridade entre camadas e relacionamentos:
+Antes da entrega analítica, foram executadas verificações SQL no DuckDB para assegurar integridade entre camadas, tipagem e relacionamentos. Todas as consultas de auditoria estão centralizadas em `src/tests/validacoes.sql`.
 
-- Contagem ponta a ponta no IGR: `bronze.igr`, `silver.fato_igr` e `gold.fato_igr_gold` mantiveram exatamente mesmo numero de linhas, sem perda ou explosão na transição entre camadas.
+### Como executar os testes
+1. Abra o arquivo `src/tests/validacoes.sql` no VS Code com a extensão do DuckDB instalada.
+2. Conecte-se ao banco local (`ATTACH 'warehouse/ans_database.duckdb' AS ans;` ou selecione o arquivo `.duckdb` na extensão).
+3. Posicione o cursor sobre a consulta desejada (separada por `;`) e pressione `Ctrl + Enter` para executar individualmente.
 
-- Totais numéricos e nulos críticos: a comparação entre `silver.fato_igr` e `gold.fato_igr_gold` confirmou os mesmos `registro_ans` distintos, `reclamações`, `beneficiários reclamantes`, média de IGR e **0** nulos em `registro_ans`.
-
-- Integridade referencial: o cruzamento entre `gold.vw_desempenho_operadoras` e `gold.dim_operadoras_gold` retornou **0** operadoras órfãs sem correspondência cadastral.
-
-- Consolidação da visão analítica: `gold.vw_desempenho_operadoras` totalizou 123.617 linhas (1.632 operadoras distintas com indicadores de IGR/TR).
-
-- Normalização de chave (`registro_ans`): validação via regex (^\d{6}$) confirmando 6 dígitos numéricos padronizados sem espaços ou caracteres inválidos em dim_operadoras e fato_resolutividade.
-
-- Integridade referencial (`silver` e `gold`): verificação de cobertura de `registro_ans` entre fatos (`fato_resolutividade`, `fato_igr` e `vw_desempenho_operadoras`) e `dim_operadoras`, garantindo **0** operadoras órfãs.
-
-- Saneamento numérico e temporal: checagem de faixas válidas de datas (`DATA_REGISTRO_AN`S, `DATA_DESCREDENCIAMENTO`, `DT_ATUALIZACAO`) e ausência de valores negativos ou divisões por zero indevidas (`vl_tr_num`, `nr_numerador_int`, `nr_denominador_int`).
-
-- Unicidade de grão: verificação de duplicidade na chave composta (`registro_ans`, `CD_COMPETENCIA`, `TP_NATUREZA`) em `fato_resolutividade` e mapeamento de disponibilidade da coluna de porte entre as fontes (schema de silver).
+### Checagens realizadas
+- **Contagem ponta a ponta no IGR:** `bronze.igr`, `silver.fato_igr` e `gold.fato_igr_gold` mantiveram exatamente o mesmo número de linhas, sem perda ou explosão na transição entre camadas.
+- **Totais numéricos e nulos críticos:** a comparação entre `silver.fato_igr` e `gold.fato_igr_gold` confirmou os mesmos `registro_ans` distintos, reclamações, beneficiários reclamantes, média de IGR e **0** nulos em `registro_ans`.
+- **Integridade referencial (`silver` e `gold`):** o cruzamento de `registro_ans` entre os fatos (`fato_resolutividade`, `fato_igr` e `gold.vw_desempenho_operadoras`) e a dimensão de operadoras (`dim_operadoras` / `gold.dim_operadoras_gold`) retornou **0** operadoras órfãs sem correspondência cadastral.
+- **Consolidação da visão analítica:** `gold.vw_desempenho_operadoras` totalizou **123.617 linhas** (**1.632 operadoras distintas** com indicadores de IGR e taxa de resolutividade).
+- **Normalização de chave (`registro_ans`):** validação via regex (`^\d{6}$`) confirmando 6 dígitos numéricos padronizados, sem espaços ou caracteres inválidos, em `dim_operadoras` e `fato_resolutividade`.
+- **Saneamento numérico e temporal:** checagem de faixas válidas de datas (`DATA_REGISTRO_ANS`, `DATA_DESCREDENCIAMENTO`, `DT_ATUALIZACAO`) e ausência de valores negativos ou divisões por zero indevidas (`vl_tr_num`, `nr_numerador_int`, `nr_denominador_int`).
+- **Unicidade de grão:** verificação de duplicidade na chave composta (`registro_ans`, `CD_COMPETENCIA`, `TP_NATUREZA`) em `fato_resolutividade` e mapeamento de disponibilidade da coluna de porte entre as fontes no schema `silver`.
 
 ---
 
