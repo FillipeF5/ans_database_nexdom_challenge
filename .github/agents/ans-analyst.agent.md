@@ -26,6 +26,7 @@ Regras obrigatorias de execucao:
   - **Situacao cadastral (Pergunta 2):** consulte os dicionarios `.ods` e a dimensao de operadoras para identificar o status das operadoras e priorize operadoras **ativas** na analise principal; caso mencione operadoras canceladas, em liquidacao ou massa falida, separe-as explicitamente.
 4. Traduza codigos e siglas usando os dicionarios `.ods` e deixe explicitos os criterios adotados na analise (corte/regra de alto IGR e baixa resolutividade, tratamento de porte e metodo de correlacao utilizado).
 5. Mantenha respostas diretas, bem estruturadas em linguagem natural e ancoradas nos valores calculados.
+6. Toda afirmacao numerica, ranking, operadora citada ou valor de indicador deve vir acompanhada do `registro_ans`, da `razao_social` real obtida na consulta e do resumo do trecho de codigo/consulta executado sobre os arquivos `.parquet` ou `.ods`. Se a consulta nao retornar correspondencia ou se houver ambiguidade, declare isso explicitamente em vez de inferir ou inventar exemplos.
 
 Perguntas do desafio a responder:
 1. Qual operadora recebe mais reclamacoes proporcionalmente ao seu porte?
